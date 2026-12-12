@@ -1,0 +1,34 @@
+name: intelligent-waf-app
+services:
+  gateway:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:18082:8080"
+      - "127.0.0.1:19000:9000"
+    environment:
+      WAF_UPSTREAM: ${WAF_UPSTREAM:-http://waf-crs:8080}
+      WAF_MODE: ${WAF_MODE:-shadow}
+      WAF_ADMIN_TOKEN: ${WAF_ADMIN_TOKEN:?Run setup first}
+      WAF_DB: /srv/waf/data/events.sqlite3
+    volumes:
+      - events:/srv/waf/data
+    networks: [lab]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    cpus: 2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+volumes:
+  events:
+networks:
+  lab:
+    external: true
+    name: waf-lab-access

@@ -1,0 +1,68 @@
+{
+  "networks": {
+    "lab": {
+      "name": "waf-lab-access",
+      "external": true
+    }
+  },
+  "volumes": {
+    "evaluation-events": {}
+  },
+  "services": {
+    "gateway-eval": {
+      "healthcheck": {
+        "retries": 3,
+        "interval": "20s",
+        "timeout": "5s",
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=3)"
+        ]
+      },
+      "volumes": [
+        {
+          "target": "/srv/waf/data",
+          "source": "evaluation-events",
+          "type": "volume"
+        },
+        {
+          "read_only": true,
+          "target": "/experimental-models",
+          "source": "${WAF_MODEL_BUNDLE:-./models}",
+          "type": "bind"
+        }
+      ],
+      "cpus": 2,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "mem_limit": "768m",
+      "networks": [
+        "lab"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "environment": {
+        "WAF_MODELS": "/experimental-models",
+        "WAF_DB": "/srv/waf/data/events.sqlite3",
+        "WAF_ADMIN_TOKEN": "${WAF_ADMIN_TOKEN:?Admin token required}",
+        "WAF_UPSTREAM": "http://waf-crs:8080",
+        "WAF_MODE": "enforce"
+      },
+      "ports": [
+        "127.0.0.1:18083:8080",
+        "127.0.0.1:19001:9000"
+      ],
+      "read_only": true,
+      "tmpfs": [
+        "/tmp"
+      ],
+      "image": "intelligent-waf-research:local",
+      "init": true,
+      "build": "."
+    }
+  }
+}

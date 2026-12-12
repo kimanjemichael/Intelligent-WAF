@@ -1,0 +1,37 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+# Captures, private request evidence and audit databases
+*.har
+*.jsonl
+*.sqlite*
+*.db
+*.log
+*.bak
+*.bak.*
+data/*
+!data/README.md
+reports/*
+!reports/README.md
+provenance/
+evaluation/
+candidates/
+models/*.joblib
+models/*.pkl
+models/*.pickle
+# Development output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+.DS_Store
+Thumbs.db
